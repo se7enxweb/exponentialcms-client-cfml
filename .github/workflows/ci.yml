@@ -72,6 +72,9 @@ jobs:
         run: box server start cfengine=${{ matrix.engine }} javaVersion=${{ matrix.java }} port=8500 host=127.0.0.1 openbrowser=false saveSettings=false startTimeout=600
       - name: Run the specs
         run: box testbox run runner="http://127.0.0.1:8500/tests/runner.cfm" verbose=true
-      - name: The server log
+      - name: The failures as annotations
         if: failure()
-        run: box server log --verbose 2>/dev/null | tail -150 || true
+        run: |
+          curl -s "http://127.0.0.1:8500/tests/runner.cfm?reporter=text" -o "$RUNNER_TEMP/specs.txt" || true
+          grep -iE 'fail|error|exception|expected' "$RUNNER_TEMP/specs.txt" | grep -v '^ *$' | head -30 | cut -c1-400 | sed 's/^/::error::/' || true
+          box server log 2>/dev/null | grep -iE 'error|exception' | tail -15 | cut -c1-400 | sed 's/^/::error::log /' || true
