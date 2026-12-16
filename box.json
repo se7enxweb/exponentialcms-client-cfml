@@ -1,0 +1,49 @@
+{
+    "name": "Exponential CMS client",
+    "slug": "exponentialcms-client",
+    "version": "0.0.1",
+    "shortDescription": "CFML client of the Exponential CMS content REST API for Lucee, Adobe ColdFusion and BoxLang, generated from the kernel's headless contract (OpenAPI 3.1)",
+    "description": "The CFML client of the Exponential CMS content REST API (/api/content/v1): ExponentialClient.cfc, the generated value types and operations, cfhttp transport, typed problem exceptions, conditional requests. Works standalone and as a ColdBox or CommandBox module. Lucee 5.4 and 6, Adobe ColdFusion 2021, 2023 and 2025, BoxLang.",
+    "type": "modules",
+    "author": "7x",
+    "homepage": "https://github.com/se7enxweb/exponentialcms-client-cfml",
+    "documentation": "https://github.com/se7enxweb/exponentialcms-client-cfml#readme",
+    "repository": {
+        "type": "git",
+        "URL": "https://github.com/se7enxweb/exponentialcms-client-cfml"
+    },
+    "bugs": "https://github.com/se7enxweb/exponentialcms-client-cfml/issues",
+    "location": "forgeboxStorage",
+    "packageDirectory": "exponentialcms",
+    "keywords": ["exponential", "cms", "headless", "rest", "api", "client", "openapi", "lucee", "coldfusion", "boxlang"],
+    "license": [
+        {"type": "MIT", "URL": "https://spdx.org/licenses/MIT.html"},
+        {"type": "LGPL-2.1-or-later", "URL": "https://spdx.org/licenses/LGPL-2.1-or-later.html"},
+        {"type": "GPL-2.0-or-later", "URL": "https://spdx.org/licenses/GPL-2.0-or-later.html"}
+    ],
+    "engines": [
+        {"type": "lucee", "version": ">=5.4.0"},
+        {"type": "adobe", "version": ">=2021.0.0"},
+        {"type": "boxlang", "version": ">=1.0.0"}
+    ],
+    "dependencies": {},
+    "devDependencies": {
+        "testbox": "^6.5.0"
+    },
+    "installPaths": {
+        "testbox": "testbox/"
+    },
+    "ignore": [
+        "**/.*",
+        ".github/",
+        "tests/",
+        "testbox/",
+        "scripts/",
+        "schema/exponential-core.openapi.json",
+        "server*.json",
+        "OWNER-CHECKLIST.md"
+    ],
+    "testbox": {
+        "runner": "http://127.0.0.1:8500/tests/runner.cfm"
+    }
+}

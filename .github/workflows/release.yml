@@ -1,0 +1,99 @@
+name: Release
+
+# A tag v<version> on main whose version is the one in VERSION (and box.json) becomes a GitHub release with the
+# package zip attached and, once the owner has added the repository secret FORGEBOX_TOKEN (OWNER-CHECKLIST.md), the
+# package exponentialcms-client on ForgeBox. A published version is never changed or replaced; the next fix is the
+# next version (0.0.9, 0.0.10).
+
+on:
+  push:
+    tags: ['v*']
+  # A tag whose push started no run, or ForgeBox after the token was added: run it by hand
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The existing tag v<version> to release'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  github:
+    name: GitHub release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - name: The tag being released
+        run: echo "TAG=${{ github.event.inputs.tag || github.ref_name }}" >> "$GITHUB_ENV"
+      - name: The tag is on main and is the version of VERSION and box.json
+        run: |
+          version=$(cat VERSION)
+          if [ "$TAG" != "v$version" ]; then echo "::error::the tag $TAG is not v$version"; exit 1; fi
+          box=$(python3 -c 'import json; print(json.load(open("box.json"))["version"])')
+          [ "$box" = "$version" ] || { echo "::error::box.json has $box"; exit 1; }
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$(git rev-parse HEAD)" origin/main || { echo "::error::the tag is not on main"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: The package zip (what ForgeBox gets, without tests and tooling)
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix=exponentialcms/ -o "dist/exponentialcms-client-$VERSION.zip" HEAD \
+            ':!tests' ':!scripts' ':!.github' ':!schema/exponential-core.openapi.json' ':!OWNER-CHECKLIST.md' ':!.gitignore'
+          (cd dist && sha256sum * > SHA256SUMS)
+          unzip -l "dist/exponentialcms-client-$VERSION.zip"
+      - name: GitHub release with the package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "the release $TAG exists; it is never changed"; exit 0; fi
+          notes=$(awk "/^## $VERSION\$/{f=1;next} /^## /{f=0} f" CHANGELOG.md)
+          gh release create "$TAG" --title "$TAG" --notes "$notes" dist/*
+
+  forgebox:
+    name: ForgeBox
+    needs: github
+    runs-on: ubuntu-latest
+    env:
+      FORGEBOX_TOKEN: ${{ secrets.FORGEBOX_TOKEN }}
+    steps:
+      - name: The ForgeBox token is there
+        run: |
+          if [ -z "$FORGEBOX_TOKEN" ]; then
+            echo "::notice::ForgeBox skipped: the secret FORGEBOX_TOKEN is not set (OWNER-CHECKLIST.md)"
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - if: env.SKIP != '1'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - if: env.SKIP != '1'
+        name: Never a version that is on ForgeBox already
+        run: |
+          version=$(cat VERSION)
+          if curl -fsS "https://forgebox.io/api/v1/entry/exponentialcms-client" -o "$RUNNER_TEMP/entry.json"; then
+            if python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["data"]; sys.exit(0 if any(v["version"]==sys.argv[2] for v in d.get("versions",[])) else 1)' "$RUNNER_TEMP/entry.json" "$version"; then
+              echo "exponentialcms-client $version is on ForgeBox already"; echo "SKIP=1" >> "$GITHUB_ENV"
+            fi
+          fi
+      - if: env.SKIP != '1'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - if: env.SKIP != '1'
+        uses: Ortus-Solutions/setup-commandbox@v2.0.1
+        with:
+          forgeboxAPIKey: ${{ secrets.FORGEBOX_TOKEN }}
+      - if: env.SKIP != '1'
+        name: Publish to ForgeBox (the zip is built from box.json's ignore list)
+        run: box publish

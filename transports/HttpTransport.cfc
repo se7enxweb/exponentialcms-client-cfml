@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: MIT OR LGPL-2.1-or-later OR GPL-2.0-or-later
+/**
+ * Sends the requests of ExponentialClient with cfhttp. Another transport (a mock in tests, one with a proxy or
+ * client certificate) needs only send() with the same arguments and result.
+ */
+component {
+
+    /**
+     * @timeout The timeout of each request in seconds
+     * @proxyServer A proxy host, empty for none
+     * @proxyPort The proxy port
+     */
+    public any function init(numeric timeout = 30, string proxyServer = "", numeric proxyPort = 80) {
+        variables.timeout = arguments.timeout;
+        variables.proxyServer = arguments.proxyServer;
+        variables.proxyPort = arguments.proxyPort;
+        return this;
+    }
+
+    /**
+     * Sends a request. Returns a struct: status (0 when the server could not be reached), headers (a struct,
+     * one value per name), body (text) and error (why there is no answer).
+     *
+     * @method The HTTP method
+     * @url The URL
+     * @headers The request headers
+     */
+    public struct function send(required string method, required string url, struct headers = {}) {
+        var result = {};
+        var attributes = {
+            method: arguments.method,
+            url: arguments.url,
+            result: "local.result",
+            timeout: variables.timeout,
+            charset: "utf-8",
+            getAsBinary: "never",
+            redirect: true,
+            throwOnError: false
+        };
+        if (len(variables.proxyServer)) {
+            attributes.proxyServer = variables.proxyServer;
+            attributes.proxyPort = variables.proxyPort;
+        }
+        var requestHeaders = arguments.headers;
+        try {
+            cfhttp(attributeCollection = attributes) {
+                for (var name in requestHeaders) {
+                    cfhttpparam(type = "header", name = name, value = requestHeaders[name]);
+                }
+            }
+        } catch (any e) {
+            return {status: 0, headers: {}, body: "", error: e.message};
+        }
+        return {
+            status: statusOf(result),
+            headers: headersOf(result),
+            body: textOf(result.fileContent ?: ""),
+            error: result.errorDetail ?: (result.statusCode ?: "")
+        };
+    }
+
+    private numeric function statusOf(required struct result) {
+        if (structKeyExists(arguments.result, "status_code") && isNumeric(arguments.result.status_code)) {
+            return val(arguments.result.status_code);
+        }
+        var line = arguments.result.statusCode ?: "";
+        return reFind("^[0-9]{3}", line) ? val(left(line, 3)) : 0;
+    }
+
+    private struct function headersOf(required struct result) {
+        var headers = {};
+        var raw = arguments.result.responseHeader ?: {};
+        for (var name in raw) {
+            var value = raw[name];
+            if (isArray(value)) {
+                value = arrayLen(value) ? value[1] : "";
+            }
+            if (isSimpleValue(value)) {
+                headers[name] = value;
+            }
+        }
+        return headers;
+    }
+
+    private string function textOf(required any content) {
+        if (isSimpleValue(arguments.content)) {
+            return arguments.content;
+        }
+        if (isBinary(arguments.content)) {
+            return charsetEncode(arguments.content, "utf-8");
+        }
+        // Adobe ColdFusion: a java.io.ByteArrayOutputStream for a type it does not take for text
+        return arguments.content.toString("UTF-8");
+    }
+}

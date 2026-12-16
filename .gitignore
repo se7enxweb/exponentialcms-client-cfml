@@ -1,0 +1,8 @@
+testbox/
+modules/
+boxlang_modules/
+server*.json
+.engine/
+WEB-INF/
+__pycache__/
+*.zip
