@@ -33,10 +33,10 @@ component {
      * @return an ExponentialResponse
      */
     public any function getOpenApiDocumentWithResponse() {
-        var path = "/openapi.json";
-        var query = [];
-        var headers = {};
-        return variables.invoker.invoke(method = "GET", path = path, query = query, headers = headers, model = "");
+        var requestPath = "/openapi.json";
+        var requestQuery = [];
+        var requestHeaders = {};
+        return variables.invoker.invoke(method = "GET", path = requestPath, query = requestQuery, headers = requestHeaders, model = "");
     }
 
     /**
@@ -55,9 +55,9 @@ component {
      * @return an ExponentialResponse
      */
     public any function getVersionWithResponse() {
-        var path = "/version";
-        var query = [];
-        var headers = {};
-        return variables.invoker.invoke(method = "GET", path = path, query = query, headers = headers, model = "Version");
+        var requestPath = "/version";
+        var requestQuery = [];
+        var requestHeaders = {};
+        return variables.invoker.invoke(method = "GET", path = requestPath, query = requestQuery, headers = requestHeaders, model = "Version");
     }
 }

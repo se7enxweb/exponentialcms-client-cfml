@@ -17,8 +17,8 @@ component {
     }
 
     /** Registers a fixture of tests/fixtures as a 200 answer. */
-    public any function json(required string pathAndQuery, required string fixture, struct headers = {}) {
-        return answer(pathAndQuery = arguments.pathAndQuery, body = fixture(arguments.fixture), headers = arguments.headers);
+    public any function json(required string pathAndQuery, required string fixtureName, struct headers = {}) {
+        return answer(pathAndQuery = arguments.pathAndQuery, body = this.fixture(arguments.fixtureName), headers = arguments.headers);
     }
 
     public string function fixture(required string name) {

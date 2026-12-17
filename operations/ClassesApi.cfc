@@ -33,10 +33,10 @@ component {
      * @return an ExponentialResponse
      */
     public any function listClassesWithResponse() {
-        var path = "/classes";
-        var query = [];
-        var headers = {};
-        return variables.invoker.invoke(method = "GET", path = path, query = query, headers = headers, model = "ContentClassList");
+        var requestPath = "/classes";
+        var requestQuery = [];
+        var requestHeaders = {};
+        return variables.invoker.invoke(method = "GET", path = requestPath, query = requestQuery, headers = requestHeaders, model = "ContentClassList");
     }
 
     /**
@@ -57,10 +57,10 @@ component {
      * @return an ExponentialResponse
      */
     public any function getClassWithResponse(required string identifier) {
-        var path = "/classes/{identifier}";
-        var query = [];
-        var headers = {};
-        path = replace(path, "{identifier}", variables.invoker.encode(arguments.identifier));
-        return variables.invoker.invoke(method = "GET", path = path, query = query, headers = headers, model = "ContentClass");
+        var requestPath = "/classes/{identifier}";
+        var requestQuery = [];
+        var requestHeaders = {};
+        requestPath = replace(requestPath, "{identifier}", variables.invoker.encode(arguments.identifier));
+        return variables.invoker.invoke(method = "GET", path = requestPath, query = requestQuery, headers = requestHeaders, model = "ContentClass");
     }
 }

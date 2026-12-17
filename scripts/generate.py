@@ -305,8 +305,9 @@ class Generator:
         out.append("        return %sWithResponse(argumentCollection = arguments).getBody();\n    }\n" % op["id"])
         out.append("\n    /**\n%s\n     * The whole answer.\n     *\n%s     * @return an ExponentialResponse\n     */\n" % (wrap(summary), args_doc))
         out.append("    public any function %sWithResponse(%s) {\n" % (op["id"], sig))
-        out.append("        var path = %s;\n" % cf_string(op["path"]))
-        out.append("        var query = [];\n        var headers = {};\n")
+        # local names no argument has (Adobe ColdFusion refuses a var that shadows an argument, e.g. path of resolvePath)
+        out.append("        var requestPath = %s;\n" % cf_string(op["path"]))
+        out.append("        var requestQuery = [];\n        var requestHeaders = {};\n")
         for p in op["params"]:
             a = "arguments.%s" % p["name"]
             body = []
@@ -316,18 +317,18 @@ class Generator:
                 body.append('    throw(type = "ExponentialCMS.InvalidArgument", message = "%s is one of %s, not " & %s);\n}\n' % (
                     p["name"], ", ".join(values), a))
             if p["in"] == "path":
-                body.append('path = replace(path, %s, variables.invoker.encode(%s));\n' % (cf_string("{" + p["wire"] + "}"), a))
+                body.append('requestPath = replace(requestPath, %s, variables.invoker.encode(%s));\n' % (cf_string("{" + p["wire"] + "}"), a))
             elif p["in"] == "query":
-                body.append("arrayAppend(query, [%s, %s]);\n" % (cf_string(p["wire"]), a))
+                body.append("arrayAppend(requestQuery, [%s, %s]);\n" % (cf_string(p["wire"]), a))
             elif p["in"] == "header":
-                body.append("headers[%s] = %s;\n" % (cf_string(p["wire"]), a))
+                body.append("requestHeaders[%s] = %s;\n" % (cf_string(p["wire"]), a))
             if p["required"]:
                 out.append("".join("        " + l for l in "".join(body).splitlines(True)))
             else:
                 out.append("        if (!isNull(%s) && len(%s)) {\n" % (a, a))
                 out.append("".join("            " + l for l in "".join(body).splitlines(True)))
                 out.append("        }\n")
-        out.append("        return variables.invoker.invoke(method = %s, path = path, query = query, headers = headers, model = %s);\n    }\n" % (
+        out.append("        return variables.invoker.invoke(method = %s, path = requestPath, query = requestQuery, headers = requestHeaders, model = %s);\n    }\n" % (
             cf_string(op["method"]), cf_string(op["model"])))
         return "".join(out)
 

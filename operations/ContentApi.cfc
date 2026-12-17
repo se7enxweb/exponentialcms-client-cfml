@@ -41,20 +41,20 @@ component {
      * @return an ExponentialResponse
      */
     public any function getContentByRemoteIdWithResponse(required string remoteId, string lang, string imageAliases, string ifNoneMatch) {
-        var path = "/content/remote/{remoteId}";
-        var query = [];
-        var headers = {};
-        path = replace(path, "{remoteId}", variables.invoker.encode(arguments.remoteId));
+        var requestPath = "/content/remote/{remoteId}";
+        var requestQuery = [];
+        var requestHeaders = {};
+        requestPath = replace(requestPath, "{remoteId}", variables.invoker.encode(arguments.remoteId));
         if (!isNull(arguments.lang) && len(arguments.lang)) {
-            arrayAppend(query, ["lang", arguments.lang]);
+            arrayAppend(requestQuery, ["lang", arguments.lang]);
         }
         if (!isNull(arguments.imageAliases) && len(arguments.imageAliases)) {
-            arrayAppend(query, ["imageAliases", arguments.imageAliases]);
+            arrayAppend(requestQuery, ["imageAliases", arguments.imageAliases]);
         }
         if (!isNull(arguments.ifNoneMatch) && len(arguments.ifNoneMatch)) {
-            headers["If-None-Match"] = arguments.ifNoneMatch;
+            requestHeaders["If-None-Match"] = arguments.ifNoneMatch;
         }
-        return variables.invoker.invoke(method = "GET", path = path, query = query, headers = headers, model = "Content");
+        return variables.invoker.invoke(method = "GET", path = requestPath, query = requestQuery, headers = requestHeaders, model = "Content");
     }
 
     /**
@@ -81,20 +81,20 @@ component {
      * @return an ExponentialResponse
      */
     public any function getContentWithResponse(required numeric contentId, string lang, string imageAliases, string ifNoneMatch) {
-        var path = "/content/{contentId}";
-        var query = [];
-        var headers = {};
-        path = replace(path, "{contentId}", variables.invoker.encode(arguments.contentId));
+        var requestPath = "/content/{contentId}";
+        var requestQuery = [];
+        var requestHeaders = {};
+        requestPath = replace(requestPath, "{contentId}", variables.invoker.encode(arguments.contentId));
         if (!isNull(arguments.lang) && len(arguments.lang)) {
-            arrayAppend(query, ["lang", arguments.lang]);
+            arrayAppend(requestQuery, ["lang", arguments.lang]);
         }
         if (!isNull(arguments.imageAliases) && len(arguments.imageAliases)) {
-            arrayAppend(query, ["imageAliases", arguments.imageAliases]);
+            arrayAppend(requestQuery, ["imageAliases", arguments.imageAliases]);
         }
         if (!isNull(arguments.ifNoneMatch) && len(arguments.ifNoneMatch)) {
-            headers["If-None-Match"] = arguments.ifNoneMatch;
+            requestHeaders["If-None-Match"] = arguments.ifNoneMatch;
         }
-        return variables.invoker.invoke(method = "GET", path = path, query = query, headers = headers, model = "Content");
+        return variables.invoker.invoke(method = "GET", path = requestPath, query = requestQuery, headers = requestHeaders, model = "Content");
     }
 
     /**
@@ -121,20 +121,20 @@ component {
      * @return an ExponentialResponse
      */
     public any function getLocationWithResponse(required numeric locationId, string lang, string imageAliases, string ifNoneMatch) {
-        var path = "/locations/{locationId}";
-        var query = [];
-        var headers = {};
-        path = replace(path, "{locationId}", variables.invoker.encode(arguments.locationId));
+        var requestPath = "/locations/{locationId}";
+        var requestQuery = [];
+        var requestHeaders = {};
+        requestPath = replace(requestPath, "{locationId}", variables.invoker.encode(arguments.locationId));
         if (!isNull(arguments.lang) && len(arguments.lang)) {
-            arrayAppend(query, ["lang", arguments.lang]);
+            arrayAppend(requestQuery, ["lang", arguments.lang]);
         }
         if (!isNull(arguments.imageAliases) && len(arguments.imageAliases)) {
-            arrayAppend(query, ["imageAliases", arguments.imageAliases]);
+            arrayAppend(requestQuery, ["imageAliases", arguments.imageAliases]);
         }
         if (!isNull(arguments.ifNoneMatch) && len(arguments.ifNoneMatch)) {
-            headers["If-None-Match"] = arguments.ifNoneMatch;
+            requestHeaders["If-None-Match"] = arguments.ifNoneMatch;
         }
-        return variables.invoker.invoke(method = "GET", path = path, query = query, headers = headers, model = "Content");
+        return variables.invoker.invoke(method = "GET", path = requestPath, query = requestQuery, headers = requestHeaders, model = "Content");
     }
 
     /**
@@ -173,44 +173,44 @@ component {
      * @return an ExponentialResponse
      */
     public any function listChildrenWithResponse(required numeric locationId, string lang, string imageAliases, numeric limit, numeric offset, string cursor, string sort, string order, string classes, numeric depth) {
-        var path = "/locations/{locationId}/children";
-        var query = [];
-        var headers = {};
-        path = replace(path, "{locationId}", variables.invoker.encode(arguments.locationId));
+        var requestPath = "/locations/{locationId}/children";
+        var requestQuery = [];
+        var requestHeaders = {};
+        requestPath = replace(requestPath, "{locationId}", variables.invoker.encode(arguments.locationId));
         if (!isNull(arguments.lang) && len(arguments.lang)) {
-            arrayAppend(query, ["lang", arguments.lang]);
+            arrayAppend(requestQuery, ["lang", arguments.lang]);
         }
         if (!isNull(arguments.imageAliases) && len(arguments.imageAliases)) {
-            arrayAppend(query, ["imageAliases", arguments.imageAliases]);
+            arrayAppend(requestQuery, ["imageAliases", arguments.imageAliases]);
         }
         if (!isNull(arguments.limit) && len(arguments.limit)) {
-            arrayAppend(query, ["limit", arguments.limit]);
+            arrayAppend(requestQuery, ["limit", arguments.limit]);
         }
         if (!isNull(arguments.offset) && len(arguments.offset)) {
-            arrayAppend(query, ["offset", arguments.offset]);
+            arrayAppend(requestQuery, ["offset", arguments.offset]);
         }
         if (!isNull(arguments.cursor) && len(arguments.cursor)) {
-            arrayAppend(query, ["cursor", arguments.cursor]);
+            arrayAppend(requestQuery, ["cursor", arguments.cursor]);
         }
         if (!isNull(arguments.sort) && len(arguments.sort)) {
             if (!arrayFind(["PATH", "PUBLISHED", "MODIFIED", "SECTION", "DEPTH", "CLASS_IDENTIFIER", "CLASS_NAME", "PRIORITY", "NAME", "NODE_ID"], arguments.sort)) {
                 throw(type = "ExponentialCMS.InvalidArgument", message = "sort is one of PATH, PUBLISHED, MODIFIED, SECTION, DEPTH, CLASS_IDENTIFIER, CLASS_NAME, PRIORITY, NAME, NODE_ID, not " & arguments.sort);
             }
-            arrayAppend(query, ["sort", arguments.sort]);
+            arrayAppend(requestQuery, ["sort", arguments.sort]);
         }
         if (!isNull(arguments.order) && len(arguments.order)) {
             if (!arrayFind(["ASC", "DESC"], arguments.order)) {
                 throw(type = "ExponentialCMS.InvalidArgument", message = "order is one of ASC, DESC, not " & arguments.order);
             }
-            arrayAppend(query, ["order", arguments.order]);
+            arrayAppend(requestQuery, ["order", arguments.order]);
         }
         if (!isNull(arguments.classes) && len(arguments.classes)) {
-            arrayAppend(query, ["class", arguments.classes]);
+            arrayAppend(requestQuery, ["class", arguments.classes]);
         }
         if (!isNull(arguments.depth) && len(arguments.depth)) {
-            arrayAppend(query, ["depth", arguments.depth]);
+            arrayAppend(requestQuery, ["depth", arguments.depth]);
         }
-        return variables.invoker.invoke(method = "GET", path = path, query = query, headers = headers, model = "ContentPage");
+        return variables.invoker.invoke(method = "GET", path = requestPath, query = requestQuery, headers = requestHeaders, model = "ContentPage");
     }
 
     /**
@@ -237,20 +237,20 @@ component {
      * @return an ExponentialResponse
      */
     public any function resolvePathWithResponse(required string path, string lang, string imageAliases, string ifNoneMatch) {
-        var path = "/resolve";
-        var query = [];
-        var headers = {};
-        arrayAppend(query, ["path", arguments.path]);
+        var requestPath = "/resolve";
+        var requestQuery = [];
+        var requestHeaders = {};
+        arrayAppend(requestQuery, ["path", arguments.path]);
         if (!isNull(arguments.lang) && len(arguments.lang)) {
-            arrayAppend(query, ["lang", arguments.lang]);
+            arrayAppend(requestQuery, ["lang", arguments.lang]);
         }
         if (!isNull(arguments.imageAliases) && len(arguments.imageAliases)) {
-            arrayAppend(query, ["imageAliases", arguments.imageAliases]);
+            arrayAppend(requestQuery, ["imageAliases", arguments.imageAliases]);
         }
         if (!isNull(arguments.ifNoneMatch) && len(arguments.ifNoneMatch)) {
-            headers["If-None-Match"] = arguments.ifNoneMatch;
+            requestHeaders["If-None-Match"] = arguments.ifNoneMatch;
         }
-        return variables.invoker.invoke(method = "GET", path = path, query = query, headers = headers, model = "Content");
+        return variables.invoker.invoke(method = "GET", path = requestPath, query = requestQuery, headers = requestHeaders, model = "Content");
     }
 
     /**
@@ -285,31 +285,31 @@ component {
      * @return an ExponentialResponse
      */
     public any function searchWithResponse(required string q, string classes, numeric parentLocationId, string lang, string imageAliases, numeric limit, numeric offset, string cursor) {
-        var path = "/search";
-        var query = [];
-        var headers = {};
-        arrayAppend(query, ["q", arguments.q]);
+        var requestPath = "/search";
+        var requestQuery = [];
+        var requestHeaders = {};
+        arrayAppend(requestQuery, ["q", arguments.q]);
         if (!isNull(arguments.classes) && len(arguments.classes)) {
-            arrayAppend(query, ["class", arguments.classes]);
+            arrayAppend(requestQuery, ["class", arguments.classes]);
         }
         if (!isNull(arguments.parentLocationId) && len(arguments.parentLocationId)) {
-            arrayAppend(query, ["parentLocationId", arguments.parentLocationId]);
+            arrayAppend(requestQuery, ["parentLocationId", arguments.parentLocationId]);
         }
         if (!isNull(arguments.lang) && len(arguments.lang)) {
-            arrayAppend(query, ["lang", arguments.lang]);
+            arrayAppend(requestQuery, ["lang", arguments.lang]);
         }
         if (!isNull(arguments.imageAliases) && len(arguments.imageAliases)) {
-            arrayAppend(query, ["imageAliases", arguments.imageAliases]);
+            arrayAppend(requestQuery, ["imageAliases", arguments.imageAliases]);
         }
         if (!isNull(arguments.limit) && len(arguments.limit)) {
-            arrayAppend(query, ["limit", arguments.limit]);
+            arrayAppend(requestQuery, ["limit", arguments.limit]);
         }
         if (!isNull(arguments.offset) && len(arguments.offset)) {
-            arrayAppend(query, ["offset", arguments.offset]);
+            arrayAppend(requestQuery, ["offset", arguments.offset]);
         }
         if (!isNull(arguments.cursor) && len(arguments.cursor)) {
-            arrayAppend(query, ["cursor", arguments.cursor]);
+            arrayAppend(requestQuery, ["cursor", arguments.cursor]);
         }
-        return variables.invoker.invoke(method = "GET", path = path, query = query, headers = headers, model = "ContentPage");
+        return variables.invoker.invoke(method = "GET", path = requestPath, query = requestQuery, headers = requestHeaders, model = "ContentPage");
     }
 }
