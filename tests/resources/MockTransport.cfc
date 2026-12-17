@@ -29,9 +29,10 @@ component {
         return variables.requests;
     }
 
-    public struct function send(required string method, required string url, struct headers = {}) {
+    public struct function send(required string method, required string url, struct headers = {}, string body) {
         var key = reReplace(arguments.url, "^https?://[^/]+/api/content/v1", "");
-        arrayAppend(variables.requests, {method: arguments.method, url: arguments.url, key: key, headers: arguments.headers});
+        arrayAppend(variables.requests, {method: arguments.method, url: arguments.url, key: key, headers: arguments.headers,
+            body: isNull(arguments.body) ? "" : arguments.body, hasBody: !isNull(arguments.body)});
         if (structKeyExists(variables.answers, key)) {
             var a = variables.answers[key];
             return {status: a.status, headers: a.headers, body: a.body, error: ""};

@@ -24,8 +24,9 @@ component {
      * @method The HTTP method
      * @url The URL
      * @headers The request headers
+     * @body The request body (JSON text); none when it is not given
      */
-    public struct function send(required string method, required string url, struct headers = {}) {
+    public struct function send(required string method, required string url, struct headers = {}, string body) {
         var result = {};
         var attributes = {
             method: arguments.method,
@@ -42,10 +43,15 @@ component {
             attributes.proxyPort = variables.proxyPort;
         }
         var requestHeaders = arguments.headers;
+        var requestBody = isNull(arguments.body) ? "" : arguments.body;
+        var hasBody = !isNull(arguments.body);
         try {
             cfhttp(attributeCollection = attributes) {
                 for (var name in requestHeaders) {
                     cfhttpparam(type = "header", name = name, value = requestHeaders[name]);
+                }
+                if (hasBody) {
+                    cfhttpparam(type = "body", value = requestBody);
                 }
             }
         } catch (any e) {

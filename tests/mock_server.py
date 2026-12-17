@@ -52,13 +52,20 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/broken":
             return self.answer(502, b"<html>Bad gateway</html>", "text/html")
         if path == "/echo":
-            body = json.dumps({"path": parts.path, "query": parts.query,
+            length = int(self.headers.get("Content-Length") or 0)
+            sent = self.rfile.read(length).decode("utf-8") if length else ""
+            body = json.dumps({"method": self.command, "path": parts.path, "query": parts.query, "body": sent,
                                "headers": {k.lower(): v for k, v in self.headers.items()}}).encode()
             return self.answer(200, body)
         if path == "/text":
             return self.answer(200, '{"name":"Grüße"}'.encode(), "application/json; charset=utf-8")
         return self.answer(404, b'{"type":"about:blank","title":"Not found","status":404,"code":"not_found"}',
                            "application/problem+json")
+
+    do_POST = do_GET
+    do_PUT = do_GET
+    do_PATCH = do_GET
+    do_DELETE = do_GET
 
     def log_message(self, *args):
         pass
