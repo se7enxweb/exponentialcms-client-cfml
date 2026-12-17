@@ -50,21 +50,21 @@ component extends="testbox.system.BaseSpec" {
                     exp.content(contentId = 999);
                     fail("no exception");
                 } catch (any e) {
-                    expect(e.type).toBe("ExponentialCMS.Problem.NotFound");
+                    expect(e.type).toBe("ExponentialCMS.Problem.NotFound", e.message & " " & (e.detail ?: ""));
                     expect(exp.problemOf(e).requestId).toBe("req-4711");
                 }
                 try {
                     exp.invoke(method = "GET", path = "/rate");
                     fail("no exception");
                 } catch (any e) {
-                    expect(e.type).toBe("ExponentialCMS.Problem.TooManyRequests");
+                    expect(e.type).toBe("ExponentialCMS.Problem.TooManyRequests", e.message & " " & (e.detail ?: ""));
                     expect(exp.problemOf(e).retryAfter).toBe(30);
                 }
                 try {
                     exp.invoke(method = "GET", path = "/broken");
                     fail("no exception");
                 } catch (any e) {
-                    expect(e.type).toBe("ExponentialCMS.Problem");
+                    expect(e.type).toBe("ExponentialCMS.Problem", e.message & " " & (e.detail ?: ""));
                     expect(exp.problemOf(e).body).toInclude("Bad gateway");
                 }
             }, [], !mockRunning());
@@ -75,7 +75,7 @@ component extends="testbox.system.BaseSpec" {
                     offline.version();
                     fail("no exception");
                 } catch (any e) {
-                    expect(e.type).toBe("ExponentialCMS.Transport");
+                    expect(e.type).toBe("ExponentialCMS.Transport", e.message & " " & (e.detail ?: ""));
                 }
             });
         });
