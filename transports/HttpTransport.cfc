@@ -51,16 +51,21 @@ component {
         } catch (any e) {
             return {status: 0, headers: {}, body: "", error: e.message};
         }
-        var headers = headersOf(result);
-        var body = textOf(result.fileContent ?: "");
-        var error = trim(result.errorDetail ?: "");
-        var status = statusOf(result);
+        var answerHeaders = headersOf(result);
+        var answerBody = textOf(result.fileContent ?: "");
+        var errorDetail = trim(result.errorDetail ?: "");
+        var answerStatus = statusOf(result);
         // no answer: Lucee and Adobe ColdFusion say "Connection Failure" (status 0 or 408), BoxLang a 502 with an
         // error detail and no headers of a server
-        if (trim(body) == "Connection Failure" || (len(error) && !structCount(headers))) {
-            status = 0;
+        if (trim(answerBody) == "Connection Failure" || (len(errorDetail) && !structCount(answerHeaders))) {
+            answerStatus = 0;
         }
-        return {status: status, headers: headers, body: body, error: len(error) ? error : (result.statusCode ?: "")};
+        return {
+            status: answerStatus,
+            headers: answerHeaders,
+            body: answerBody,
+            error: len(errorDetail) ? errorDetail : (result.statusCode ?: "")
+        };
     }
 
     private numeric function statusOf(required struct result) {
