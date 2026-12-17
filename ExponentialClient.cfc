@@ -377,7 +377,7 @@ component {
         }
         var status = answer.status;
         var responseHeaders = answer.headers;
-        var body = answer.body;
+        var answerBody = answer.body;
         if (status == 0) {
             throw(type = "ExponentialCMS.Transport", message = arguments.method & " " & endpoint & ": " & (answer.error ?: "no answer"));
         }
@@ -385,17 +385,17 @@ component {
             return new ExponentialResponse(status = status, headers = responseHeaders, schemaHash = schemaHash());
         }
         if (status >= 200 && status < 300) {
-            if (!len(trim(body))) {
+            if (!len(trim(answerBody))) {
                 return new ExponentialResponse(status = status, headers = responseHeaders, schemaHash = schemaHash());
             }
-            if (!isJSON(body)) {
+            if (!isJSON(answerBody)) {
                 throw(type = "ExponentialCMS.Transport", message = "the answer of " & endpoint & " is not JSON");
             }
-            var data = deserializeJSON(body);
+            var data = deserializeJSON(answerBody);
             var value = len(arguments.model) && isStruct(data) ? variables.models.build(arguments.model, data) : data;
             return new ExponentialResponse(status = status, headers = responseHeaders, body = value, schemaHash = schemaHash());
         }
-        throwProblem(status, responseHeaders, body);
+        throwProblem(status, responseHeaders, answerBody);
     }
 
     private void function throwProblem(required numeric status, required struct headers, required string body) {
