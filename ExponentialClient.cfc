@@ -10,7 +10,8 @@
  *
  * Every value is a component of models/ (Content, ContentPage, Location, Version ...). The generated operations,
  * with every parameter of the contract and the whole answer (<operation>WithResponse: status, ETag, schema hash,
- * cache tags), are getContentApi(), getContractApi() and getClassesApi().
+ * cache tags), are getApi(tag) (getApi("editorial"), getApi("media") ...) and, for short, getContentApi(),
+ * getContractApi() and getClassesApi(). A JSON request body is the argument body, a struct.
  *
  * An answer that is not a success throws ExponentialCMS.Problem.<Name> (NotFound, TooManyRequests ...; another
  * status ExponentialCMS.Problem); problemOf(e) reads the problem back. A server that cannot be reached throws
@@ -47,10 +48,29 @@ component {
         variables.userAgent = len(arguments.userAgent) ? arguments.userAgent : "exponentialcms-client-cfml/" & variables.contract.clientVersion();
         variables.transport = isNull(arguments.transport) ? new transports.HttpTransport(timeout = arguments.timeout) : arguments.transport;
         variables.models = new models.Models();
-        variables.contentApi = new operations.ContentApi(this);
-        variables.contractApi = new operations.ContractApi(this);
-        variables.classesApi = new operations.ClassesApi(this);
+        variables.apis = {};
+        variables.contentApi = getApi("content");
+        variables.contractApi = getApi("contract");
+        variables.classesApi = getApi("classes");
         return this;
+    }
+
+    /**
+     * The generated operations of a tag of the contract: content, contract, classes, editorial, media, access ...
+     * (the components of operations/).
+     *
+     * @tag The tag
+     */
+    public any function getApi(required string tag) {
+        var key = lCase(arguments.tag);
+        if (!structKeyExists(variables.apis, key)) {
+            var names = variables.contract.tags();
+            if (!arrayFind(names, key)) {
+                throw(type = "ExponentialCMS.InvalidArgument", message = "no operations " & arguments.tag & "; the tags are " & arrayToList(names, ", "));
+            }
+            variables.apis[key] = variables.contract.api(key, this);
+        }
+        return variables.apis[key];
     }
 
     /** The API root, without a trailing slash. */
@@ -202,14 +222,24 @@ component {
     }
 
     /**
-     * The content at a URL path of the site, e.g. /About-us (GET /resolve). Returns a Content.
+     * The content at a URL path of the site, e.g. /About-us (GET /resolve). Returns a Content. The address is sent
+     * as urlAlias and as the deprecated path, so that older kernels, which require path, answer too.
      *
      * @path The URL alias; / is the root of the siteaccess
      * @lang The translation to read
      * @imageAliases Comma separated image aliases
      */
     public any function resolve(required string path, string lang, string imageAliases) {
-        return variables.contentApi.resolvePath(argumentCollection = arguments);
+        // the address goes as urlAlias and as the deprecated path: current kernels take urlAlias, older ones
+        // require path
+        var args = {urlAlias: arguments.path, path: arguments.path};
+        if (!isNull(arguments.lang)) {
+            args.lang = arguments.lang;
+        }
+        if (!isNull(arguments.imageAliases)) {
+            args.imageAliases = arguments.imageAliases;
+        }
+        return variables.contentApi.resolvePath(argumentCollection = args);
     }
 
     /**
@@ -313,13 +343,16 @@ component {
      * @query An array of [name, value] pairs
      * @headers The headers of the operation (If-None-Match)
      * @model The value type of a success; empty for a struct
+     * @body The JSON request body (a struct or an array), sent with serializeJSON() as application/json; none when
+     * it is not given
      */
     public any function invoke(
         required string method,
         required string path,
         array query = [],
         struct headers = {},
-        string model = ""
+        string model = "",
+        any body
     ) {
         var endpoint = variables.baseUrl & arguments.path;
         var separator = "?";
@@ -335,10 +368,16 @@ component {
             sent["Authorization"] = "Bearer " & variables.token;
         }
         structAppend(sent, arguments.headers, true);
-        var answer = variables.transport.send(method = arguments.method, url = endpoint, headers = sent);
+        var answer = {};
+        if (isNull(arguments.body)) {
+            answer = variables.transport.send(method = arguments.method, url = endpoint, headers = sent);
+        } else {
+            sent["Content-Type"] = "application/json";
+            answer = variables.transport.send(method = arguments.method, url = endpoint, headers = sent, body = serializeJSON(arguments.body));
+        }
         var status = answer.status;
         var responseHeaders = answer.headers;
-        var body = answer.body;
+        var answerBody = answer.body;
         if (status == 0) {
             throw(type = "ExponentialCMS.Transport", message = arguments.method & " " & endpoint & ": " & (answer.error ?: "no answer"));
         }
@@ -346,17 +385,17 @@ component {
             return new ExponentialResponse(status = status, headers = responseHeaders, schemaHash = schemaHash());
         }
         if (status >= 200 && status < 300) {
-            if (!len(trim(body))) {
+            if (!len(trim(answerBody))) {
                 return new ExponentialResponse(status = status, headers = responseHeaders, schemaHash = schemaHash());
             }
-            if (!isJSON(body)) {
+            if (!isJSON(answerBody)) {
                 throw(type = "ExponentialCMS.Transport", message = "the answer of " & endpoint & " is not JSON");
             }
-            var data = deserializeJSON(body);
+            var data = deserializeJSON(answerBody);
             var value = len(arguments.model) && isStruct(data) ? variables.models.build(arguments.model, data) : data;
             return new ExponentialResponse(status = status, headers = responseHeaders, body = value, schemaHash = schemaHash());
         }
-        throwProblem(status, responseHeaders, body);
+        throwProblem(status, responseHeaders, answerBody);
     }
 
     private void function throwProblem(required numeric status, required struct headers, required string body) {

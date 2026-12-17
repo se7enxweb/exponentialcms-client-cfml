@@ -99,12 +99,53 @@ component extends="testbox.system.BaseSpec" {
             });
 
             it("encodes the path and the query", function() {
-                mock.json("/resolve?path=%2FAbout%20us", "content.json");
+                mock.json("/resolve?urlAlias=%2FAbout%20us&path=%2FAbout%20us", "content.json");
                 mock.json("/content/remote/a%2Fb%20c", "content.json");
                 mock.json("/search?q=team%20work&class=article&parentLocationId=2", "children.json");
                 expect(exp.resolve(path = "/About us").getId()).toBe(57);
                 expect(exp.contentByRemoteId(remoteId = "a/b c").getId()).toBe(57);
                 expect(exp.search(q = "team work", classes = "article", parentLocationId = 2).getTotal()).toBe(3);
+            });
+
+            it("posts a JSON body", function() {
+                mock.answer(pathAndQuery = "/editorial/approvals/12/comments", body = '{"id":12}');
+                var item = exp.getApi("editorial").editorialApprovalComment(itemId = 12, body = {"text": "Looks good"});
+                expect(item.getModelName()).toBe("EditorialInboxItem");
+                var sent = mock.getRequests()[1];
+                expect(sent.method).toBe("POST");
+                expect(sent.headers["Content-Type"]).toBe("application/json");
+                expect(deserializeJSON(sent.body)).toBe({"text": "Looks good"});
+            });
+
+            it("sends no body when an optional one is left out", function() {
+                mock.answer(pathAndQuery = "/editorial/approvals/12/approve", body = '{"id":12}');
+                exp.getApi("editorial").editorialApprovalApprove(itemId = 12);
+                var sent = mock.getRequests()[1];
+                expect(sent.method).toBe("POST");
+                expect(sent.hasBody).toBeFalse();
+                expect(structKeyExists(sent.headers, "Content-Type")).toBeFalse();
+            });
+
+            it("throws a typed problem for a refused write", function() {
+                mock.answer(pathAndQuery = "/editorial/approvals/12/comments", status = 403,
+                    body = '{"type":"about:blank","title":"Forbidden","status":403,"code":"forbidden","detail":"Not a participant.","requestId":"req-1"}');
+                var e = caught(function() {
+                    exp.getApi("editorial").editorialApprovalComment(itemId = 12, body = {"text": "x"});
+                });
+                expect(e.type).toBe("ExponentialCMS.Problem.Forbidden");
+                var problem = exp.problemOf(e);
+                expect(problem.status).toBe(403);
+                expect(problem.code).toBe("forbidden");
+                expect(problem.requestId).toBe("req-1");
+            });
+
+            it("sends a list comma separated", function() {
+                mock.answer(pathAndQuery = "/access/check?functions=content%2Fread%2Ccontent%2Fedit", body = "{}");
+                exp.getApi("access").accessCheck(functions = ["content/read", "content/edit"]);
+                expect(mock.getRequests()[1].method).toBe("GET");
+                expect(caught(function() {
+                    exp.getApi("nothing");
+                }).type).toBe("ExponentialCMS.InvalidArgument");
             });
 
             it("throws a typed problem for 404", function() {

@@ -41,6 +41,16 @@ component extends="testbox.system.BaseSpec" {
                 expect(body.headers.accept).toInclude("application/json");
             }, [], !mockRunning());
 
+            it("sends a JSON body over HTTP", function() {
+                var echo = exp.invoke(method = "POST", path = "/echo", body = {"text": "Gr" & chr(252) & chr(223) & "e"}).getBody();
+                expect(echo.method).toBe("POST");
+                expect(echo.headers["content-type"]).toInclude("application/json");
+                expect(deserializeJSON(echo.body).text).toBe("Gr" & chr(252) & chr(223) & "e");
+                var removed = exp.invoke(method = "DELETE", path = "/echo").getBody();
+                expect(removed.method).toBe("DELETE");
+                expect(removed.body).toBe("");
+            }, [], !mockRunning());
+
             it("reads UTF-8", function() {
                 expect(exp.invoke(method = "GET", path = "/text").getBody().name).toBe("Gr" & chr(252) & chr(223) & "e");
             }, [], !mockRunning());

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.2
+
+- Updated: The client is generated from the kernel's core contract `share/api/exponential-core.openapi.json`
+  (schema `32822b8b68a6`, published by se7enxweb/exponential since `d867300022`, before `da5fb4df49c5`), the read API with the editorial, media and access feature sets. The scripts take
+  `CONTRACT=core|extended` (default core).
+- Added: The operations of the editorial, media and access feature sets: drafts, versions, diff, locks, locations,
+  translations, approval, scheduling, preview tokens, uploads, image aliases and focal points, access checks.
+- Updated: `GET /resolve` takes `urlAlias`; `path` is deprecated and still accepted.
+- Updated: `Content` is one object schema instead of an `allOf`, every cacheable GET takes `If-None-Match`, and eztags
+  fields carry `<field>_tags`.
+- Added: `scripts/generate.py` generates every operation of the contract, GET, POST, PUT, PATCH and DELETE: a JSON request body is the argument `body` (a struct), sent with `serializeJSON()` as `application/json`; a list argument is an array or a comma separated string and is sent comma separated. `client.getApi(tag)` returns the operations of every tag (`getApi("editorial")` ...); `transports/HttpTransport.cfc` sends a body.
+- Updated: `client.resolve()` sends the address as `urlAlias` and as the deprecated `path`, so that older kernels that require `path` still answer.
+- Updated: An inline schema whose name another schema has already is numbered instead of replacing it.
+
 ## 0.0.1
 
 - Added: The CFML client of the content REST API `/api/content/v1`, generated from the kernel's core contract

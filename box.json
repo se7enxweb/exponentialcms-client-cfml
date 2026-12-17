@@ -1,7 +1,7 @@
 {
     "name": "Exponential CMS client",
     "slug": "exponentialcms-client",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "shortDescription": "CFML client of the Exponential CMS content REST API for Lucee, Adobe ColdFusion and BoxLang, generated from the kernel's headless contract (OpenAPI 3.1)",
     "description": "The CFML client of the Exponential CMS content REST API (/api/content/v1): ExponentialClient.cfc, the generated value types and operations, cfhttp transport, typed problem exceptions, conditional requests. Works standalone and as a ColdBox or CommandBox module. Lucee 5.4 and 6, Adobe ColdFusion 2021, 2023 and 2025, BoxLang.",
     "type": "modules",

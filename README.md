@@ -2,8 +2,10 @@
 
 The CFML client of the [Exponential](https://github.com/se7enxweb/exponential) content REST API (`/api/content/v1`),
 generated from the kernel's headless contract: the OpenAPI 3.1 document every installation serves at
-`/api/openapi.json` and the kernel keeps as `share/api/exponential-core.openapi.json` (copied to `schema/`, with its
-source commit and schema hash in `schema/SOURCE.json`).
+`/api/openapi.json` and the kernel keeps as `share/api/exponential-core.openapi.json`, the read API with the
+editorial, media and access feature sets (copied to `schema/`, with its source commit and schema hash in
+`schema/SOURCE.json`). `CONTRACT=extended` generates from the kernel's extended document of every feature set
+instead.
 
 For [Lucee](https://www.lucee.org) 5.4 and 6, Adobe ColdFusion 2021, 2023 and 2025, and
 [BoxLang](https://boxlang.io): plain CFML components on `cfhttp` and `deserializeJSON()`, no Java libraries. It
@@ -64,7 +66,11 @@ about = client.resolve(path = "/About-us");
 intro = client.field(about, "intro", "RichText");               // fields depend on the class
 writeOutput(intro.getText());
 client.search(q = "team", parentLocationId = 2).getTotal();
+client.getApi("editorial").editorialApprovalComment(itemId = 12, body = {"text": "Looks good"});
 ```
+
+`client.resolve(path = ...)` sends the address as `urlAlias` and as the deprecated `path`: current kernels take
+`urlAlias`, older ones require `path`.
 
 Every value is a component of `models/` (`Content`, `ContentPage`, `Location`, `Version` ...) with a getter per
 property of the contract (`getName()`, `getLocation().getPathString()`). A getter returns null for a value the answer
@@ -72,8 +78,12 @@ does not have (`isNull(item.getLocation())`), and `has<Name>()` tells whether it
 empty instead. Dates are ISO 8601 strings, as the API sends them (`parseDateTime()` reads them). `getRaw()` is the
 struct as the server sent it, with properties newer than this client.
 
-The generated operations take every parameter of the contract as a named argument: `client.getContentApi()`,
-`client.getContractApi()`, `client.getClassesApi()`. Each operation returns its value; `<operation>WithResponse`
+The generated operations take every parameter of the contract as a named argument, one component per tag:
+`client.getApi("editorial")`, `client.getApi("media")`, `client.getApi("access")` ... and, for short,
+`client.getContentApi()`, `client.getContractApi()`, `client.getClassesApi()`. GET, POST, PUT, PATCH and DELETE: a
+JSON request body is the argument `body`, a struct with the properties of the contract (quote its keys, `{"text":
+"..."}`, so that Adobe ColdFusion keeps their case), sent as `application/json`. A list argument (`functions`,
+`nodeIds`) is an array or a comma separated string. Each operation returns its value; `<operation>WithResponse`
 returns the whole answer, an `ExponentialResponse`. An enumeration argument (`sort`, `order`) that is not one of
 its values throws `ExponentialCMS.InvalidArgument` before anything is sent.
 
@@ -85,7 +95,7 @@ proxy, a client certificate, a test double) is any component with the `send()` o
 
 An answer that is not a success throws `ExponentialCMS.Problem.<Name>`, one type per problem response of the
 contract: `BadRequest` (400), `Unauthorized` (401), `Forbidden` (403), `NotFound` (404), `TooManyRequests` (429).
-Another status (500, a proxy's 502) is `ExponentialCMS.Problem`. The exception's `message` is the problem's title
+Another status (409, 422, 500, a proxy's 502) is `ExponentialCMS.Problem`. The exception's `message` is the problem's title
 and detail, its `errorCode` the problem's code; `client.problemOf(e)` gives `status`, `code`, `title`, `detail`,
 `requestId`, `retryAfter` (seconds), `problem` (a `Problem`) and `body`. A server that cannot be reached, or an
 answer that is not JSON, throws `ExponentialCMS.Transport`.
@@ -100,7 +110,7 @@ try {
 
 ### Caching and drift
 
-`getContent`, `getContentByRemoteId`, `getLocation` and `resolvePath` take `ifNoneMatch` (the `getEtag()` of an
+Every cacheable GET takes `ifNoneMatch` (the `getEtag()` of an
 earlier answer); the `ExponentialResponse` is then `isNotModified()` when nothing changed
 (`client.contentIfChanged(contentId = 57, etag = etag)` for short).
 
@@ -230,7 +240,7 @@ The same contract, generated for other platforms. The contract itself is describ
 
 ## Versions
 
-The first version is 0.0.1 (`VERSION`, the same in `box.json`). A version is a tag `v<version>` on `main`; a
+The first version was 0.0.1; the current one is in `VERSION` (the same in `box.json`). A version is a tag `v<version>` on `main`; a
 published version is never changed or replaced. The release workflow and what it needs:
 [OWNER-CHECKLIST.md](OWNER-CHECKLIST.md).
 
